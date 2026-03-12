@@ -1,328 +1,281 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SSGame350 x กองโจร DNA32 Win-Log</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สูตรทนอึด V.Auto Reset on Profit</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --accent: #fbc02d;
-            --p-color: #3b82f6;
-            --b-color: #ef4444;
-            --t-color: #22c55e;
-            --text-main: #f8fafc;
-            --border: #334155;
-            --gold: #d4af37;
+            --primary: #2c3e50;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --blue: #3498db;
         }
-
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg-color); font-family: sans-serif; }
-
-        /* --- 🌐 ส่วนที่ 1: Browser Area --- */
-        .web-section { height: 45vh; display: flex; flex-direction: column; border-bottom: 3px solid var(--gold); position: relative; z-index: 10; }
-        .top-bar { height: 35px; background: #000; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: var(--gold); font-size: 12px; }
-        iframe { width: 100%; height: 100%; border: none; background: #fff; }
-
-        /* --- 📊 ส่วนที่ 2: สูตร Area --- */
-        .formula-section { height: 55vh; overflow: auto; background: var(--bg-color); position: relative; }
-
-        .zoom-controls { position: sticky; top: 0; left: 0; z-index: 100; background: rgba(0,0,0,0.9); padding: 5px 10px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
-        .zoom-controls input { flex: 1; }
-        .zoom-label { font-size: 10px; color: #fff; min-width: 30px; }
-
-        #zoom-wrapper { padding: 10px; transform-origin: top left; transition: transform 0.1s ease-out; width: 100%; }
-
-        /* UI ใหม่: ส่วนแสดงผล Win */
-        .stats-bar { display: flex; gap: 10px; margin-bottom: 10px; }
-        .stat-box { flex: 1; background: var(--card-bg); padding: 8px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
-        .stat-label { font-size: 10px; color: #94a3b8; display: block; }
-        .stat-value { font-size: 18px; font-weight: bold; color: var(--accent); }
-
-        .tabs { display: flex; gap: 5px; margin-bottom: 8px; }
-        .tab-btn { flex: 1; padding: 8px; border: none; background: var(--card-bg); color: #94a3b8; border-radius: 5px; font-size: 11px; }
-        .tab-btn.active { background: var(--accent); color: #000; font-weight: bold; }
-
-        .container { display: none; }
-        .container.active { display: block; }
-
-        .prediction-row { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 12px; }
-        .target-box-3d {
-            width: 65px; height: 65px; background: #000; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 28px; font-weight: 900; color: #334155; border: 2px solid var(--border);
-        }
-        .active-P-3d { background: var(--p-color); color: #fff !important; border-color: #fff; box-shadow: 0 0 15px rgba(59,130,246,0.5); }
-        .active-B-3d { background: var(--b-color); color: #fff !important; border-color: #fff; box-shadow: 0 0 15px rgba(239,68,68,0.5); }
+        body { font-family: 'Tahoma', sans-serif; background: #f4f7f6; display: flex; justify-content: center; padding: 15px; }
+        .container { background: white; padding: 1.5rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); width: 100%; max-width: 420px; text-align: center; }
         
-        .grid-container {
-            display: grid; grid-template-rows: repeat(6, 1fr); grid-template-columns: repeat(12, 1fr);
-            grid-auto-flow: column; gap: 2px; background: #000; padding: 5px; border-radius: 8px; width: 100%; border: 1px solid var(--border);
+        .setup-bar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .input-group { text-align: left; background: #f8f9fa; padding: 10px; border-radius: 10px; border: 1px solid #eee; }
+        .input-group label { font-size: 0.75rem; color: #7f8c8d; display: block; margin-bottom: 4px; font-weight: bold; }
+        .input-group input { width: 100%; border: none; background: transparent; font-size: 1rem; font-weight: bold; outline: none; box-sizing: border-box; }
+        
+        .status-box { 
+            background: var(--primary); 
+            color: white; 
+            padding: 25px; 
+            border-radius: 15px; 
+            margin-bottom: 15px; 
+            transition: 0.3s;
         }
-        .dot { width: 100%; aspect-ratio: 1/1; border-radius: 50%; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 8px; color: #fff; }
-        .dot.P { background: var(--p-color); } .dot.B { background: var(--b-color); } .dot.T { background: var(--t-color); }
+        .bet-val { font-size: 3.5rem; font-weight: 800; margin: 5px 0; }
+        .step-info { display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.8; margin-bottom: 10px; }
+        
+        .mode-tag { 
+            display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;
+            margin-top: 5px; background: rgba(255,255,255,0.1);
+        }
+        .clearing-active { background: var(--warning) !important; color: white; animation: flash 1s infinite; }
+        
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 15px; }
+        .stat-item { background: #f8f9fa; padding: 8px; border-radius: 10px; border: 1px solid #eee; }
+        .stat-label { font-size: 0.65rem; color: #7f8c8d; }
+        .stat-num { font-size: 1rem; font-weight: bold; }
 
-        .btn-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
-        .btn { padding: 15px; border: none; border-radius: 10px; font-size: 1.8rem; font-weight: 900; color: white; cursor: pointer; }
-        .btn-p { background: var(--p-color); } .btn-b { background: var(--b-color); } .btn-t { background: var(--t-color); font-size: 1.2rem; }
+        .balance-card { 
+            background: #fff; border: 2px solid #eee; padding: 10px; border-radius: 12px; 
+            margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .bal-val { font-size: 1.3rem; font-weight: bold; }
 
-        .btn-stats { width: 100%; margin-top: 10px; padding: 12px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; }
+        .btn-main { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        button { padding: 16px; border: none; border-radius: 12px; font-size: 1.2rem; font-weight: bold; cursor: pointer; transition: 0.2s; color: white; }
+        .btn-w { background: var(--success); box-shadow: 0 4px 0 #219150; }
+        .btn-l { background: var(--danger); box-shadow: 0 4px 0 #c0392b; }
+        .btn-u { background: #95a5a6; width: 100%; margin-top: 12px; font-size: 1rem; }
+        .btn-h { background: #34495e; width: 100%; margin-top: 8px; font-size: 0.9rem; }
+        
+        /* Modal Styles */
+        .modal {
+            display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5); backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background-color: #fefefe; margin: 15% auto; padding: 20px; border-radius: 15px;
+            width: 80%; max-width: 350px; position: relative;
+        }
+        .close-btn { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .log-list { text-align: left; max-height: 300px; overflow-y: auto; font-size: 0.9rem; padding-top: 10px; }
+        .log-item { padding: 8px 0; border-bottom: 1px solid #eee; font-weight: bold; }
 
-        .mini-btns { display: flex; justify-content: space-between; margin-top: 10px; padding-bottom: 20px; }
-        .btn-mini { padding: 10px 15px; background: #334155; color: #fff; border: none; border-radius: 5px; font-size: 12px; }
-
-        /* Modal & Log Style */
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
-        .overlay.active { display: flex; }
-        .modal { background: var(--card-bg); padding: 20px; border-radius: 15px; width: 100%; max-width: 400px; color: #fff; border: 1px solid var(--gold); }
-        .log-container { max-height: 300px; overflow-y: auto; margin-top: 15px; text-align: left; }
-        .log-item { padding: 8px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 13px; }
-        .win-text { color: var(--t-color); font-weight: bold; }
-        .loss-text { color: var(--b-color); font-weight: bold; }
+        @keyframes flash { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
     </style>
 </head>
 <body>
+<div class="container">
+    <h3 style="margin: 0 0 15px 0;">ระบบทนอึด V.ProfitReset</h3>
 
-    <div class="web-section">
-        <div class="top-bar">
-            <span>SSGAME350 MINI BROWSER</span>
-            <button onclick="document.getElementById('gameFrame').src+=''" style="background:none; border:1px solid var(--gold); color:var(--gold); border-radius:3px;">🔄 รีโหลด</button>
+    <div class="setup-bar">
+        <div class="input-group">
+            <label>ระบุเงินแต่ละ Step (เช่น 10, 20, 50)</label>
+            <input type="text" id="money-sequence" value="10, 20, 40, 80, 160" onchange="updateSequence()">
         </div>
-        <iframe id="gameFrame" src="https://www.ssgame350k.bet/gameplay/"></iframe>
-    </div>
-
-    <div class="formula-section">
-        <div class="zoom-controls">
-            <span class="zoom-label">ซูม:</span>
-            <input type="range" id="zoomRange" min="0.5" max="2.0" step="0.1" value="1.0" oninput="applyZoom(this.value)">
-            <span id="zoomValue" class="zoom-label">100%</span>
-        </div>
-
-        <div id="zoom-wrapper">
-            <div class="stats-bar">
-                <div class="stat-box">
-                    <span class="stat-label">จำนวนที่ชนะ (WIN)</span>
-                    <span id="win-count" class="stat-value">0</span>
-                </div>
-                <div class="stat-box">
-                    <span class="stat-label">ไม้ปัจจุบัน</span>
-                    <span id="current-step-display" class="stat-value" style="color:#fff;">1</span>
-                </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="input-group">
+                <label>เป้ากำไรสูงสุด (Alert)</label>
+                <input type="number" id="profit-target" value="1000">
             </div>
-
-            <div class="tabs">
-                <button class="tab-btn active" id="tab-scanner" onclick="switchTab('scanner')">สแกน DNA</button>
-                <button class="tab-btn" id="tab-settings" onclick="switchTab('settings')">ตั้งค่าไม้ทบ</button>
-            </div>
-
-            <div id="scanner" class="container active">
-                <div class="prediction-row">
-                    <div id="target" class="target-box-3d">?</div>
-                    <div style="flex:1">
-                        <div id="status-text" style="font-size: 14px; font-weight:bold; color: var(--accent);">รอสแกน...</div>
-                        <div style="font-size: 11px; color: #94a3b8; margin-top:4px;">ระบบจะบันทึกผล Win/Loss ให้อัตโนมัติ</div>
-                    </div>
-                </div>
-
-                <div id="grid" class="grid-container"></div>
-
-                <div class="btn-grid">
-                    <button class="btn btn-p" onclick="handleInput('P')">P</button>
-                    <button class="btn btn-t" onclick="handleInput('T')">T</button>
-                    <button class="btn btn-b" onclick="handleInput('B')">B</button>
-                </div>
-
-                <button class="btn-stats" onclick="showLogModal()">📊 ดูรายละเอียดและประวัติการเล่น</button>
-
-                <div class="mini-btns">
-                    <button class="btn-mini" onclick="undo()">↩ ย้อนกลับ</button>
-                    <button class="btn-mini" style="color:#f87171" onclick="showResetModal()">❌ รีเซ็ตทั้งหมด</button>
-                </div>
-            </div>
-
-            <div id="settings" class="container">
-                <p style="color:#fff; font-size:12px; margin-bottom:10px;">เลือกจำนวนไม้ทบสูงสุด:</p>
-                <div id="step-selector" style="display:grid; grid-template-columns: repeat(5, 1fr); gap:5px;"></div>
+            <div class="input-group" style="background: #eef2f7;">
+                <label>จำนวน Step</label>
+                <div id="step-count" style="font-weight: bold; padding-top:2px;">5</div>
             </div>
         </div>
     </div>
 
-    <div id="log-modal" class="overlay">
-        <div class="modal">
-            <h3 style="margin:0; color:var(--accent);">📜 ประวัติการเล่น</h3>
-            <div id="log-list" class="log-container">
-                </div>
-            <button class="btn-stats" onclick="closeLogModal()" style="background:var(--border); color:#fff; margin-top:15px;">ปิดหน้าต่าง</button>
+    <div class="status-box" id="ui-box">
+        <div class="step-info">
+            <span id="ui-step">STEP 1</span>
+            <span id="ui-pos">ไม้ที่ 1</span>
         </div>
+        <div style="font-size: 0.8rem; opacity: 0.7;">เดิมพันถัดไป</div>
+        <div class="bet-val" id="ui-bet">10</div>
+        <div id="ui-mode" class="mode-tag">โหมดปกติ</div>
     </div>
 
-    <div id="reset-modal" class="overlay">
-        <div class="modal">
-            <h3>ยืนยันการล้างข้อมูล?</h3>
-            <p style="font-size:12px; color:#94a3b8;">สถิติ Win และประวัติทั้งหมดจะถูกลบ</p>
-            <div style="display:flex; gap:10px; margin-top:20px;">
-                <button style="flex:1; padding:12px; border-radius:8px; border:none;" onclick="closeResetModal()">ยกเลิก</button>
-                <button style="flex:1; padding:12px; border-radius:8px; background:var(--b-color); color:#fff; border:none;" onclick="confirmReset()">ล้างทั้งหมด</button>
-            </div>
-        </div>
+    <div class="stat-grid">
+        <div class="stat-item"><div class="stat-label">ชนะไม้ 1</div><div class="stat-num" id="stat-w1" style="color: var(--success);">0</div></div>
+        <div class="stat-item"><div class="stat-label">ชนะไม้ 2</div><div class="stat-num" id="stat-w2" style="color: var(--blue);">0</div></div>
+        <div class="stat-item"><div class="stat-label">แพ้ (L)</div><div class="stat-num" id="stat-loss" style="color: var(--danger);">0</div></div>
     </div>
 
-    <script>
-        // --- ระบบซูม ---
-        function applyZoom(val) {
-            const wrapper = document.getElementById('zoom-wrapper');
-            document.getElementById('zoomValue').innerText = Math.round(val * 100) + "%";
-            wrapper.style.transform = `scale(${val})`;
-            wrapper.style.width = (100 / val) + "%";
-        }
+    <div class="balance-card">
+        <span style="font-size: 0.9rem; color: #666;">กำไรสะสม:</span>
+        <span class="bal-val" id="ui-bal">0</span>
+    </div>
 
-        // --- ระบบสูตร ---
-        let log = []; 
-        let historyStack = [];
-        let winHistory = []; // เก็บประวัติ {round: 1, result: 'WIN', step: 3}
-        let totalWin = 0;
-        let roundCount = 1;
-        let maxSteps = 4;
-        let profiles = [];
-        let state = { stepIdx: 0, isFound: false, aim: "", activeDNA: -1 };
+    <div class="btn-main">
+        <button class="btn-w" onclick="process('w')">ชนะ (W)</button>
+        <button class="btn-l" onclick="process('l')">แพ้ (L)</button>
+    </div>
 
-        for(let i=0; i<32; i++) profiles.push(i.toString(2).padStart(5,'0').split('').map(b => b === '0' ? 'M' : 'T'));
+    <button class="btn-u" onclick="undo()">ย้อนกลับ (Undo)</button>
+    <button class="btn-h" onclick="toggleModal(true)">📜 ดูประวัติการเดิมพัน</button>
 
-        function handleInput(v) {
-            historyStack.push(JSON.stringify({ log: [...log], state: {...state}, totalWin, winHistory: [...winHistory], roundCount }));
-            
-            if (v !== 'T' && state.isFound && state.aim !== "") {
-                if (v === state.aim) { 
-                    // --- ชนะ ---
-                    addWinLog('WIN', state.stepIdx + 1);
-                    totalWin++;
-                    state.stepIdx = 0; 
-                    state.isFound = false; 
-                    state.aim = "";
-                } else { 
-                    // --- แพ้ ---
-                    state.stepIdx++; 
-                    if (state.stepIdx >= maxSteps) {
-                        addWinLog('LOSS', maxSteps);
-                        state.stepIdx = 0;
-                    }
-                    state.isFound = false; 
-                    state.aim = "";
-                }
-            }
-            log.push(v);
-            if (log.length > 72) log.shift();
-            render();
-        }
+    <div style="margin-top: 15px; font-size: 0.7rem; color: #999; cursor: pointer;" onclick="resetAll(true)">ล้างข้อมูลทั้งหมด</div>
+</div>
 
-        function addWinLog(result, step) {
-            winHistory.unshift({
-                round: roundCount++,
-                result: result,
-                step: step,
-                time: new Date().toLocaleTimeString()
-            });
-        }
+<div id="historyModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="toggleModal(false)">&times;</span>
+        <h4 style="margin: 0 0 10px 0;">ประวัติการเดินเงิน</h4>
+        <div class="log-list" id="log-list">
+            <div style="color: #999; text-align: center;">ยังไม่มีข้อมูล</div>
+        </div>
+    </div>
+</div>
 
-        function render() {
-            // อัปเดตตาราง Grid
-            const grid = document.getElementById('grid');
-            grid.innerHTML = "";
-            for(let i=0; i<72; i++) {
-                const d = document.createElement('div'); d.className = 'dot';
-                if(log[i]) { d.className += ' ' + log[i]; d.innerText = log[i]; }
-                grid.appendChild(d);
-            }
+<script>
+    let moneySequence = [10, 20, 40, 80, 160];
+    let state = {
+        idx: 0, pos: 1, bal: 0, bet: 10,
+        isClearing: false,
+        stats: { w1: 0, w2: 0, loss: 0 }
+    };
+    let history = [];
 
-            const targetUI = document.getElementById('target'),
-                  statusUI = document.getElementById('status-text'),
-                  winUI = document.getElementById('win-count'),
-                  stepUI = document.getElementById('current-step-display');
+    function toggleModal(show) {
+        document.getElementById('historyModal').style.display = show ? 'block' : 'none';
+    }
 
-            winUI.innerText = totalWin;
-            stepUI.innerText = state.stepIdx + 1;
-            targetUI.className = "target-box-3d"; 
-            targetUI.innerText = "?";
+    window.onclick = function(event) {
+        let modal = document.getElementById('historyModal');
+        if (event.target == modal) toggleModal(false);
+    }
 
-            const clean = log.filter(x => x !== 'T');
-            if (clean.length >= 6 && !state.isFound) {
-                for (let d = 0; d < 32; d++) {
-                    let streak = 0;
-                    for (let r = 1; r < clean.length; r++) {
-                        let prev = clean[r-1], actual = clean[r], bit = profiles[d][r % 5];
-                        let predict = (bit === 'M') ? prev : (prev === 'P' ? 'B' : 'P');
-                        if (predict !== actual) streak++; else streak = 0;
-                    }
-                    if (streak === 5) { state.isFound = true; state.activeDNA = d; break; }
-                }
-            }
-            if (state.isFound && state.activeDNA !== -1) {
-                let lastPrev = clean[clean.length-1];
-                let bit = profiles[state.activeDNA][clean.length % 5];
-                state.aim = (bit === 'M') ? lastPrev : (lastPrev === 'P' ? 'B' : 'P');
-                targetUI.innerText = state.aim; 
-                targetUI.classList.add(`active-${state.aim}-3d`);
-                statusUI.innerText = "พยากรณ์: " + (state.aim === 'P' ? 'PLAYER' : 'BANKER');
-            } else {
-                statusUI.innerText = "รอจุดสแกน DNA...";
-            }
-        }
+    function updateSequence() {
+        const input = document.getElementById('money-sequence').value;
+        moneySequence = input.split(',').map(item => parseFloat(item.trim())).filter(item => !isNaN(item));
+        if (moneySequence.length === 0) moneySequence = [10];
+        document.getElementById('step-count').innerText = moneySequence.length;
+        state.idx = Math.min(state.idx, moneySequence.length - 1);
+        calculateBet();
+        updateUI();
+    }
 
-        // --- ระบบ Log Modal ---
-        function showLogModal() {
-            const list = document.getElementById('log-list');
-            list.innerHTML = winHistory.length === 0 ? '<p style="text-align:center; color:#666;">ยังไม่มีประวัติการเล่น</p>' : '';
-            
-            winHistory.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'log-item';
-                const resClass = item.result === 'WIN' ? 'win-text' : 'loss-text';
-                const resThai = item.result === 'WIN' ? 'ชนะ' : 'แพ้';
-                div.innerHTML = `
-                    <span>รอบที่ ${item.round} <small style="color:#666">(${item.time})</small></span>
-                    <span class="${resClass}">${resThai} ไม้ที่ ${item.step}</span>
-                `;
-                list.appendChild(div);
-            });
-            document.getElementById('log-modal').classList.add('active');
-        }
-        function closeLogModal() { document.getElementById('log-modal').classList.remove('active'); }
+    function calculateBet() {
+        const baseMoney = moneySequence[state.idx];
+        state.bet = state.isClearing ? baseMoney * 2 : baseMoney;
+    }
 
-        // --- อื่นๆ ---
-        function switchTab(id) {
-            document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            document.getElementById('tab-' + id).classList.add('active');
-        }
-
-        function undo() { 
-            if (historyStack.length > 0) { 
-                let last = JSON.parse(historyStack.pop()); 
-                log = last.log; state = last.state; totalWin = last.totalWin; winHistory = last.winHistory; roundCount = last.roundCount;
-                render(); 
-            } 
-        }
-
-        function showResetModal() { document.getElementById('reset-modal').classList.add('active'); }
-        function closeResetModal() { document.getElementById('reset-modal').classList.remove('active'); }
-        function confirmReset() { 
-            log = []; historyStack = []; winHistory = []; totalWin = 0; roundCount = 1;
-            state = { stepIdx: 0, isFound: false, aim: "", activeDNA: -1 }; 
-            closeResetModal(); render(); 
-        }
+    function updateUI() {
+        document.getElementById('ui-bet').innerText = state.bet.toLocaleString();
+        document.getElementById('ui-step').innerText = `STEP ${state.idx + 1}`;
+        document.getElementById('ui-pos').innerText = `ไม้ที่ ${state.pos}`;
+        document.getElementById('stat-w1').innerText = state.stats.w1;
+        document.getElementById('stat-w2').innerText = state.stats.w2;
+        document.getElementById('stat-loss').innerText = state.stats.loss;
         
-        const stepContainer = document.getElementById('step-selector');
-        for(let i=1; i<=10; i++) {
-            const d = document.createElement('div');
-            d.style = "background:#1e293b; padding:10px; border:1px solid #334155; text-align:center; color:#fff; border-radius:5px; cursor:pointer;";
-            d.innerText = i;
-            d.onclick = () => { maxSteps = i; render(); alert('ตั้งค่าทบสูงสุด ' + i + ' ไม้'); };
-            stepContainer.appendChild(d);
-        }
+        const balUI = document.getElementById('ui-bal');
+        balUI.innerText = state.bal.toLocaleString();
+        balUI.style.color = state.bal >= 0 ? '#27ae60' : '#e74c3c';
 
-        render();
-    </script>
+        const modeUI = document.getElementById('ui-mode');
+        const boxUI = document.getElementById('ui-box');
+        if (state.isClearing) {
+            modeUI.innerText = "⭐ กำลังเคลียร์สเตปค้าง";
+            modeUI.className = "mode-tag clearing-active";
+            boxUI.style.background = "linear-gradient(135deg, #2c3e50, #e67e22)";
+        } else {
+            modeUI.innerText = "โหมดปกติ";
+            modeUI.className = "mode-tag";
+            boxUI.style.background = "var(--primary)";
+        }
+    }
+
+    function process(res) {
+        history.push(JSON.stringify({...state, stats: {...state.stats}}));
+        const target = parseFloat(document.getElementById('profit-target').value) || 0;
+        
+        if (res === 'w') {
+            state.bal += state.bet;
+            addLog(`✅ ชนะ: +${state.bet}`, 'success');
+            if (state.pos === 1) state.stats.w1++; else state.stats.w2++;
+
+            if (state.bal >= 0 && state.idx > 0) {
+                addLog(`♻️ กำไรคืนทุน: รีเซ็ตเริ่มใหม่`, 'success');
+                state.idx = 0; state.pos = 1; state.isClearing = false;
+            } else if (state.bal >= target && target > 0) {
+                alert(`🎯 บรรลุเป้าหมายกำไรสูงสุด ${state.bal} แล้ว!`);
+                resetAll(false); return;
+            } else if (state.isClearing) {
+                state.isClearing = false; state.pos = 1;
+            } else {
+                if (state.idx === 0) {
+                    state.pos = 1;
+                } else if (state.pos === 2) {
+                    state.pos = 1;
+                } else {
+                    state.idx = Math.max(0, state.idx - 1);
+                    state.isClearing = true; state.pos = 1;
+                }
+            }
+        } else {
+            state.bal -= state.bet;
+            addLog(`❌ แพ้: -${state.bet}`, 'danger');
+            if (state.isClearing) {
+                state.stats.loss++;
+                state.isClearing = false;
+                state.idx = Math.min(moneySequence.length - 1, state.idx + 1);
+                state.pos = 1;
+            } else {
+                if (state.pos === 1) {
+                    state.pos = 2;
+                } else {
+                    state.stats.loss++;
+                    state.idx = Math.min(moneySequence.length - 1, state.idx + 1);
+                    state.pos = 1;
+                }
+            }
+        }
+        calculateBet();
+        updateUI();
+    }
+
+    function undo() {
+        if (history.length > 0) {
+            state = JSON.parse(history.pop());
+            const logList = document.getElementById('log-list');
+            if (logList.firstChild) logList.removeChild(logList.firstChild);
+            updateUI();
+        }
+    }
+
+    function addLog(m, type) {
+        const log = document.getElementById('log-list');
+        if (log.innerText === "ยังไม่มีข้อมูล") log.innerHTML = "";
+        const d = document.createElement('div');
+        d.className = 'log-item';
+        d.style.color = type === 'success' ? '#27ae60' : (type === 'danger' ? '#e74c3c' : '#7f8c8d');
+        d.innerText = m; // ลบส่วนเวลาออก เหลือแค่ข้อความ
+        log.prepend(d);
+    }
+
+    function resetAll(ask) {
+        if (!ask || confirm("เริ่มใหม่ทั้งหมด?")) {
+            state = { 
+                idx: 0, pos: 1, bal: 0, 
+                bet: moneySequence[0], 
+                isClearing: false,
+                stats: { w1: 0, w2: 0, loss: 0 }
+            };
+            history = [];
+            document.getElementById('log-list').innerHTML = "<div style='text-align:center; color:#999;'>เริ่มรอบใหม่...</div>";
+            updateUI();
+        }
+    }
+
+    updateSequence();
+</script>
 </body>
 </html>
+
